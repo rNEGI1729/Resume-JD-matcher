@@ -1,0 +1,8 @@
+
+fastapi
+uvicorn
+pdfplumber
+sentence-transformers
+scikit-learn
+numpy
+python-multipart

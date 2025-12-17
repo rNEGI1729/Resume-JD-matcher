@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Resume–JD Matcher</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 40px auto;
+        }
+        h1 {
+            text-align: center;
+        }
+        input {
+            margin: 10px 0;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .result {
+            margin-top: 30px;
+            padding: 15px;
+            border: 1px solid #ccc;
+        }
+        ul {
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Resume–Job Match</h1>
+
+<label>Resume (PDF):</label><br>
+<input type="file" id="resume"><br><br>
+
+<label>Job Description (PDF):</label><br>
+<input type="file" id="jd"><br><br>
+
+<button onclick="match()">Match</button>
+
+<div class="result" id="result"></div>
+
+<script>
+async function match() {
+    const resume = document.getElementById("resume").files[0];
+    const jd = document.getElementById("jd").files[0];
+
+    if (!resume || !jd) {
+        alert("Please upload both PDFs");
+        return;
+    }
+
+    const formData = new FormData();
+    formData.append("resume", resume);
+    formData.append("job_description", jd);
+
+    document.getElementById("result").innerHTML = "Processing...";
+
+    const response = await fetch("/match", {
+        method: "POST",
+        body: formData
+    });
+
+    const data = await response.json();
+
+    document.getElementById("result").innerHTML = `
+        <h3>Match Score: ${data.match_score}%</h3>
+
+        <strong>Matched Skills:</strong>
+        <ul>${data.matched_skills.map(s => `<li>${s}</li>`).join("")}</ul>
+
+        <strong>Missing Skills:</strong>
+        <ul>${data.missing_skills.map(s => `<li>${s}</li>`).join("")}</ul>
+
+        <p><strong>Explanation:</strong> ${data.explanation}</p>
+    `;
+}
+</script>
+
+</body>
+</html>
